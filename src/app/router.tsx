@@ -6,7 +6,10 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from "
  * every path to index.html, so deep links work with no infra changes). */
 export type Route =
   | { name: "onboarding" }
+  // /admin — the signed-in home. Admins see Submissions there; members see
+  // the published templates.
   | { name: "portal" }
+  | { name: "publishedTemplates" }
   | { name: "template"; templateId: string }
   | { name: "adminTemplates" }
   | { name: "builder"; templateId: string | null }
@@ -42,6 +45,8 @@ export function pathFor(route: Route): string {
   switch (route.name) {
     case "portal":
       return "/admin";
+    case "publishedTemplates":
+      return "/published-templates";
     case "publicHome":
       return "/";
     case "publicHomeLibrary":
@@ -107,6 +112,8 @@ export function routeFor(pathname: string): Route {
       return { name: "publicHomeSubmit" };
     case "admin":
       return { name: "portal" };
+    case "published-templates":
+      return { name: "publishedTemplates" };
     case "p":
       return second ? { name: "publicHomeTemplate", templateId: second } : { name: "publicHome" };
     case "onboarding":

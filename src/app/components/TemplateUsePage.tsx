@@ -122,7 +122,7 @@ export function TemplateUsePage({ templateId }: { templateId: string }) {
         </div>
       )}
       <button
-        onClick={() => navigate({ name: "portal" })}
+        onClick={() => navigate({ name: "publishedTemplates" })}
         className="flex items-center gap-1.5 mb-5"
         style={{ fontSize: 13, color: "var(--fg-2)" }}
       >

@@ -32,5 +32,7 @@ describe("Hall of Fame routes", () => {
     expect(routeFor("/admin")).toEqual({ name: "portal" });
     expect(routeFor("/g/abc")).toEqual({ name: "publicPortal", token: "abc" });
     expect(routeFor("/not-a-page")).toEqual({ name: "portal" });
+    expect(routeFor("/published-templates")).toEqual({ name: "publishedTemplates" });
+    expect(pathFor({ name: "publishedTemplates" })).toBe("/published-templates");
   });
 });

@@ -58,6 +58,12 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
   );
 
   const loadMemberships = useCallback(async () => {
+    // The signed-in user's own memberships only. RLS lets an admin read every
+    // membership in their company, so an unfiltered query returned one row
+    // per person, and the role below came from whichever row was newest. Once
+    // a member joined, every admin was treated as a member.
+    const uid = prevUserIdRef.current;
+    if (!uid) return;
     const { data, error } = await supabase()
       .from("memberships")
       // Keep this column list in sync with the Company fields mapped below —
@@ -65,6 +71,7 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       // how Settings ended up rendering "No recipients yet" over a populated
       // notification_emails column.
       .select("company_id, role, companies(id, name, slug, created_at, notification_emails)")
+      .eq("user_id", uid)
       .order("created_at", { ascending: true });
     if (error) throw error;
     const rows = (data as unknown as MembershipRow[]).filter((r) => r.companies);

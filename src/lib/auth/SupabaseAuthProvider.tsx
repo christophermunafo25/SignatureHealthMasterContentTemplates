@@ -4,7 +4,8 @@ import type { Company, Role } from "../types";
 import { loadOwnProfile, type UserProfile } from "../profile";
 import { stores } from "../stores";
 import { supabase } from "../stores/supabase/client";
-import { AuthContext, LS_COMPANY, type AuthState } from "./AuthContext";
+import { AuthContext, type AuthState } from "./AuthContext";
+import { pickCompany } from "./pickCompany";
 
 interface MembershipRow {
   company_id: string;
@@ -26,6 +27,12 @@ interface MembershipRow {
  * unsaved work. We therefore key everything on the USER ID, ignore
  * same-user session churn, and only show the loading gate before the first
  * load (or on an actual account switch). */
+/** The company someone picked from the sidebar dropdown. Only an explicit
+ * pick is saved: a saved default would outrank pickCompany's admin
+ * preference forever. A new key, so defaults the old key saved for every
+ * visit (shc-graphics-company) are ignored. */
+const LS_COMPANY_CHOICE = "shc-graphics-company-choice";
+
 export function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -37,7 +44,7 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
   const [roleByCompany, setRoleByCompany] = useState<Record<string, Role>>({});
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(
-    () => localStorage.getItem(LS_COMPANY),
+    () => localStorage.getItem(LS_COMPANY_CHOICE),
   );
   const prevUserIdRef = useRef<string | null>(null);
 
@@ -46,13 +53,9 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
   // Derived, never stored: immune to stale-closure ordering (e.g. onboarding
   // calling refresh() then setCompany() back-to-back).
   const company = useMemo<Company | null>(
-    () => companies.find((c) => c.id === selectedId) ?? companies[0] ?? null,
-    [companies, selectedId],
+    () => pickCompany(companies, roleByCompany, selectedId),
+    [companies, roleByCompany, selectedId],
   );
-
-  useEffect(() => {
-    if (company) localStorage.setItem(LS_COMPANY, company.id);
-  }, [company]);
 
   const loadMemberships = useCallback(async () => {
     const { data, error } = await supabase()
@@ -135,7 +138,7 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
 
   const setCompany = useCallback(async (companyId: string) => {
     setSelectedId(companyId);
-    localStorage.setItem(LS_COMPANY, companyId);
+    localStorage.setItem(LS_COMPANY_CHOICE, companyId);
   }, []);
 
   const refreshProfile = useCallback(async () => {
@@ -145,7 +148,8 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
 
   const signOut = useCallback(async () => {
     await supabase().auth.signOut();
-    localStorage.removeItem(LS_COMPANY);
+    localStorage.removeItem(LS_COMPANY_CHOICE);
+    setSelectedId(null);
   }, []);
 
   const loading = !authReady || (userId !== null && !membershipsReady);

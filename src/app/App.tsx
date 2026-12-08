@@ -107,7 +107,8 @@ function Screen() {
 
   return (
     <AppShell>
-      {route.name === "portal" && <Portal />}
+      {route.name === "portal" && (role === "admin" ? <AdminHome /> : <Portal />)}
+      {route.name === "publishedTemplates" && <Portal />}
       {route.name === "template" && <TemplateUsePage templateId={route.templateId} />}
       {route.name === "adminTemplates" && adminOnly(<AdminTemplates />)}
       {route.name === "builder" && adminOnly(<TemplateBuilder templateId={route.templateId} />)}
@@ -122,6 +123,18 @@ function Screen() {
       {route.name === "recordDetail" && adminOnly(<FormRecordDetail submissionId={route.submissionId} />)}
     </AppShell>
   );
+}
+
+/** The admin home is the Submissions page. /admin swaps its address for
+ * /submissions in place (no new history entry), so Back doesn't bounce off
+ * it and the Submissions nav item lights up. */
+function AdminHome() {
+  const { navigate } = useRouter();
+  React.useLayoutEffect(() => {
+    window.history.replaceState(null, "", "/submissions");
+    navigate({ name: "submissions" });
+  }, [navigate]);
+  return <SubmissionsScreen />;
 }
 
 /** Signed in, but no company membership. Invite-only: the account was

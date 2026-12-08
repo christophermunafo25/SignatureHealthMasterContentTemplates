@@ -67,12 +67,13 @@ interface NavItem {
   matches: string[];
 }
 
-/** Nav order: Published Templates · Template Builder · Insights & Analytics ·
- * Brand Studio · People · Settings & Admin. Members see only the first. */
+/** Nav order: Submissions (the admin home) · Published Templates · Template
+ * Builder · Form Records · Insights & Analytics · Brand Studio · Portal
+ * Access · People · Settings & Admin. Members see only Published Templates. */
 const NAV: NavItem[] = [
-  { label: "Published Templates", route: { name: "portal" }, Icon: Paintbrush, adminOnly: false, matches: ["portal", "template"] },
-  { label: "Template Builder", route: { name: "adminTemplates" }, Icon: Frame, adminOnly: true, matches: ["adminTemplates", "builder"] },
   { label: "Submissions", route: { name: "submissions" }, Icon: Inbox, adminOnly: true, matches: ["submissions", "submissionDetail"] },
+  { label: "Published Templates", route: { name: "publishedTemplates" }, Icon: Paintbrush, adminOnly: false, matches: ["portal", "publishedTemplates", "template"] },
+  { label: "Template Builder", route: { name: "adminTemplates" }, Icon: Frame, adminOnly: true, matches: ["adminTemplates", "builder"] },
   { label: "Form Records", route: { name: "records" }, Icon: ClipboardList, adminOnly: true, matches: ["records", "recordDetail"] },
   { label: "Insights & Analytics", route: { name: "dashboard" }, Icon: BarChart3, adminOnly: true, matches: ["dashboard"] },
   { label: "Brand Studio", route: { name: "brandStudio" }, Icon: PencilRuler, adminOnly: true, matches: ["brandStudio"] },
@@ -301,7 +302,7 @@ export function Sidebar() {
           style={{ background: "var(--sb-bg)", borderBottom: "1px solid var(--sb-border)", zIndex: 40 }}
         >
           <div className="flex items-center justify-between px-4" style={{ height: 56 }}>
-            <button onClick={() => go({ name: role === "admin" ? "adminTemplates" : "portal" })} aria-label="Signature HealthCARE — home">
+            <button onClick={() => go({ name: role === "admin" ? "submissions" : "portal" })} aria-label="Signature HealthCARE — home">
               <BrandLockup />
             </button>
             <button
@@ -381,7 +382,7 @@ export function Sidebar() {
         {/* Logo + collapse toggle */}
         <div className={`flex items-center ${collapsed ? "justify-center" : "justify-between"} mb-7`}>
           {!collapsed && (
-            <button onClick={() => go({ name: role === "admin" ? "adminTemplates" : "portal" })} title="Home" aria-label="Signature HealthCARE — home">
+            <button onClick={() => go({ name: role === "admin" ? "submissions" : "portal" })} title="Home" aria-label="Signature HealthCARE — home">
               <BrandLockup />
             </button>
           )}
@@ -397,7 +398,7 @@ export function Sidebar() {
         </div>
         {collapsed && (
           <button
-            onClick={() => go({ name: role === "admin" ? "adminTemplates" : "portal" })}
+            onClick={() => go({ name: role === "admin" ? "submissions" : "portal" })}
             title="Signature HealthCARE — home"
             className="mx-auto mb-6"
             style={{ color: "var(--solar)" }}
